@@ -1,0 +1,7 @@
+/data/*.zip
+/data/inputs/
+/data/figure_tables/
+/results/
+/Rplots.pdf
+.Rhistory
+.DS_Store
