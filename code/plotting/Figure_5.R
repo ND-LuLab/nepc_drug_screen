@@ -24,6 +24,7 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
 # Panel a: AR activity volcano · top-five qualifying candidates
 p_a <- readRDS("data/inputs/03_results/figure5a_viability_20261210/v1/Fig5_a.rds")
+p_a <- p_a + labs(x = expression(log[2] ~ "fold change (Fluc/Rluc)"))
 ggsave(file.path(out, "Fig5_a.png"), p_a,
   width = 122.77, height = 96.66, units = "mm",
   dpi = 600, device = ragg::agg_png, bg = "white"
@@ -31,6 +32,7 @@ ggsave(file.path(out, "Fig5_a.png"), p_a,
 
 # Panel b: AR activation · LASCPC-01 and LNCaP · square tiles
 p_b <- readRDS("data/inputs/submission/objects/Figure_5/Fig5_b.rds")
+p_b@matrix_legend_param$title <- expression(atop("Fluc/Rluc", log[2] * " fold"))
 ragg::agg_png(file.path(out, "Fig5_b.png"), 107.24, 119.24, units = "mm", res = 600, background = "white")
 draw(p_b, heatmap_legend_side = "right", padding = unit(c(12, 2, 2, 2), "mm"))
 decorate_heatmap_body("AR", column_slice = 1, {

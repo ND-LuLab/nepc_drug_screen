@@ -136,10 +136,9 @@ ggsave(file.path(out, "Fig4_c.png"), p_c,
 
 # Panel d: Viability and reporter-hit overlap
 p_d <- readRDS("data/inputs/submission/objects/Figure_4/Fig4_d.rds")
-p_d$layers[[3]]$data$label <- sub("Reporter-active", "AR elevating",
-  p_d$layers[[3]]$data$label,
-  fixed = TRUE
-)
+labels_d <- p_d$layers[[3]]$data$label
+labels_d <- sub("NEPC-selective", "Selective hits", labels_d, fixed = TRUE)
+p_d$layers[[3]]$data$label <- sub("Reporter-active", "ARE reporter hits", labels_d, fixed = TRUE)
 ggsave(file.path(out, "Fig4_d.png"), p_d,
   width = 59.97, height = 51.86, units = "mm",
   dpi = 600, device = ragg::agg_png, bg = "white"
