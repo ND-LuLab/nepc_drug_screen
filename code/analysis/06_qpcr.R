@@ -68,15 +68,15 @@ for (i in seq_len(nrow(keys))) {
   ))
 }
 tests <- bind_rows(tests)
-write_csv(tests, file.path(out, "source_data/technical_well_Tukey_all_pairs.csv"))
+write_csv(tests, file.path(out, "source_data/biological_replicate_Tukey_all_pairs.csv"))
 saveRDS(fits, file.path(out, "objects/ANOVA_models.rds"))
 vs <- tests |>
   filter(str_ends(comparison, "-Parental")) |>
   mutate(
     group = str_remove(comparison, "-Parental"), model_fold = 2^(-delta_cq_difference),
     model_fold_lower95 = 2^(-upper95), model_fold_upper95 = 2^(-lower95),
-    inference_unit = "Technical PCR well; conditional on group-mean GAPDH"
+    inference_unit = "Biological replicate normalized to group-mean GAPDH"
   )
-write_csv(vs, file.path(out, "source_data/technical_well_Tukey_vs_parental.csv"))
+write_csv(vs, file.path(out, "source_data/biological_replicate_Tukey_vs_parental.csv"))
 
 writeLines(capture.output(sessionInfo()), file.path(out, "session_info.txt"))

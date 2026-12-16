@@ -1,4 +1,4 @@
-# Complete screening families; all replicates are technical wells.
+# Complete screening families; four biological replicates per condition.
 suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)

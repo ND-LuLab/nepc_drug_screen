@@ -10,21 +10,16 @@ library(circlize)
 out <- "results/figures/Figure_S4"
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 
-# Build one dose matrix for each compound. The left and right blocks show the two media.
-files <- c(
-  a = "data/inputs/submission/source_data/Figure_S4/a/Bliss_dose_KB_R7943.csv",
-  b = "data/inputs/submission/source_data/Figure_S4/b/Bliss_dose_Niclosamide.csv",
-  c = "data/inputs/submission/source_data/Figure_S4/c/Bliss_dose_Itanapraced.csv",
-  d = "data/inputs/submission/source_data/Figure_S4/d/Bliss_dose_Dorsomorphin.csv",
-  e = "data/inputs/submission/source_data/Figure_S4/e/Bliss_dose_Palbociclib.csv",
-  f = "data/inputs/submission/source_data/Figure_S4/f/Bliss_dose_Kenpaullone.csv",
-  g = "data/inputs/submission/source_data/Figure_S4/g/Bliss_dose_Luteolin.csv",
-  h = "data/inputs/submission/source_data/Figure_S4/h/Bliss_dose_Mebendazole.csv",
-  i = "data/inputs/submission/source_data/Figure_S4/i/Bliss_dose_TPCA_1.csv"
-)
-for (letter in names(files)) {
-  csv <- files[[letter]]
-  d <- read.csv(csv)
+# The left and right blocks show CSS and CSS plus R1881, respectively.
+scores <- read.csv("results/combination_response/Bliss_dose_means.csv")
+partners <- c(a = "KB-R7943", b = "Scutellarin", c = "Itanapraced",
+              d = "Dorsomorphin", e = "Palbociclib", f = "Kenpaullone",
+              g = "Luteolin", h = "Mebendazole", i = "TPCA-1")
+for (letter in names(partners)) {
+  d <- scores[scores$display_name == partners[[letter]], ]
+  d$row <- match(d$drug_uM, sort(unique(d$drug_uM), decreasing = TRUE))
+  d$column <- match(d$enza_uM, sort(unique(d$enza_uM))) + 4 * (d$condition == "CSS_R1881")
+  stopifnot(nrow(d) == 40, all(d$n_runs == 2), !anyDuplicated(d[c("row", "column")]))
   values <- matrix(NA_real_, 5, 8)
   values[cbind(d$row, d$column)] <- d$bliss_score_pp
   doses <- sort(unique(d$drug_uM), decreasing = TRUE)

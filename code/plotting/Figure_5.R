@@ -84,21 +84,41 @@ for (g in c("AR", "KLK3", "ASCL1", "NCAM1")) {
   )
 }
 
-# 5e. Mean Bliss scores in the two experimental conditions.
-p_d <- readRDS("data/inputs/submission/objects/Figure_5/Fig5_d.rds")
-ggsave(file.path(out, "Fig5_e.png"), p_d,
-  width = 99.84, height = 93.84, units = "mm",
-  dpi = 600, device = ragg::agg_png, bg = "white"
-)
+# 5e. Each line spans the two biological replicate means.
+runs <- read.csv("results/combination_response/run_scores.csv")
+summary_data <- runs |>
+  tidyr::pivot_longer(c(HSA, Bliss), names_to = "measure", values_to = "score") |>
+  group_by(display_name, condition, measure) |>
+  summarise(avg = mean(score), low = min(score), high = max(score), .groups = "drop")
+partners <- summary_data |>
+  filter(condition == "CSS_R1881", measure == "HSA") |>
+  arrange(avg) |>
+  pull(display_name)
+summary_data <- summary_data |>
+  mutate(y = match(display_name, partners) + ifelse(condition == "CSS", .14, -.14),
+         measure = factor(measure, c("HSA", "Bliss"), c("Added inhibition (pp)", "Bliss score (pp)")))
+p_e <- ggplot(summary_data, aes(avg, y, colour = condition)) +
+  geom_vline(xintercept = 0, linetype = 2, colour = "grey55", linewidth = .35) +
+  geom_segment(aes(x = low, xend = high, yend = y), linewidth = .5) +
+  geom_point(size = 2) +
+  facet_wrap(~measure, scales = "free_x", nrow = 1) +
+  scale_y_continuous(breaks = seq_along(partners), labels = partners, expand = expansion(add = .5)) +
+  scale_colour_manual(values = c(CSS = "#8AC5ED", CSS_R1881 = "#0072BD"),
+                      labels = c("CSS", "CSS + R1881")) +
+  labs(x = NULL, y = NULL, colour = NULL) +
+  theme(legend.position = "bottom", panel.spacing = unit(5, "mm"),
+        axis.text = element_text(size = 10), strip.text = element_text(size = 10))
+ggsave(file.path(out, "Fig5_e.png"), p_e, width = 128, height = 107,
+       units = "mm", dpi = 600, device = ragg::agg_png, bg = "white")
 
-# Build one dose matrix for each compound. The left and right blocks show the two media.
-files <- c(
-  f = "data/inputs/submission/source_data/Figure_5/f/Bliss_dose_Scutellarin.csv",
-  g = "data/inputs/submission/source_data/Figure_5/g/Bliss_dose_OSI_930.csv"
-)
-for (letter in names(files)) {
-  csv <- files[[letter]]
-  d <- read.csv(csv)
+# The left and right blocks show CSS and CSS plus R1881, respectively.
+scores <- read.csv("results/combination_response/Bliss_dose_means.csv")
+partners <- c(f = "Niclosamide", g = "OSI-930")
+for (letter in names(partners)) {
+  d <- scores[scores$display_name == partners[[letter]], ]
+  d$row <- match(d$drug_uM, sort(unique(d$drug_uM), decreasing = TRUE))
+  d$column <- match(d$enza_uM, sort(unique(d$enza_uM))) + 4 * (d$condition == "CSS_R1881")
+  stopifnot(nrow(d) == 40, all(d$n_runs == 2), !anyDuplicated(d[c("row", "column")]))
   values <- matrix(NA_real_, 5, 8)
   values[cbind(d$row, d$column)] <- d$bliss_score_pp
   doses <- sort(unique(d$drug_uM), decreasing = TRUE)
